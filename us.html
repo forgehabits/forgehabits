@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>us</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    :root{
+      --bg:#0A0A0A;--bg2:#141414;--bg3:#1C1C1C;
+      --text:#F0ECEC;--dim:#484040;
+      --rose:#B8737B;--roseh:#CC8890;
+      --blue:#6B8EC4;
+      --border:#202020;--r:12px;
+    }
+    body{font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased}
+
+    /* AUTH */
+    #auth{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px}
+    .auth-inner{width:100%;max-width:280px;display:flex;flex-direction:column;align-items:center;gap:16px}
+    .wm{font-family:'Instrument Serif',serif;font-style:italic;font-size:2.6rem;color:var(--text)}
+    input[type="password"],input[type="text"]{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;color:var(--text);font-family:inherit;font-size:1rem;outline:none;transition:border-color .15s}
+    input[type="password"]{text-align:center;letter-spacing:.08em}
+    input[type="password"]::placeholder{letter-spacing:0;color:var(--dim)}
+    input[type="text"]::placeholder{color:var(--dim)}
+    input:focus{border-color:var(--rose)}
+    .btn-p{width:100%;background:var(--rose);color:#fff;border:none;border-radius:var(--r);padding:13px;font-family:inherit;font-size:.95rem;font-weight:500;cursor:pointer;transition:background .15s,transform .1s}
+    .btn-p:hover{background:var(--roseh)}.btn-p:active{transform:scale(.98)}
+    .e{font-size:.82rem;color:var(--rose);min-height:16px;text-align:center}
+
+    /* APP */
+    #app{display:none;flex-direction:column;min-height:100dvh}
+    header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:20}
+    .wm-sm{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.3rem}
+    .tabs{display:flex;background:var(--bg2);border-radius:10px;padding:3px;gap:2px}
+    .tab{background:none;border:none;border-radius:8px;padding:6px 18px;font-family:inherit;font-size:.85rem;font-weight:500;color:var(--dim);cursor:pointer;transition:background .15s,color .15s}
+    .tab.active{background:var(--bg3);color:var(--text)}
+    .lock-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-family:inherit;font-size:.82rem;transition:color .15s}
+    .lock-btn:hover{color:var(--text)}
+
+    /* PANES */
+    .pane{display:none}
+    .pane.active{display:block}
+    main{flex:1;padding:24px 20px 60px;max-width:600px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+    .sl{font-size:.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:12px}
+
+    /* ADD TOGGLE */
+    .add-toggle{width:100%;background:none;border:1px solid var(--border);border-radius:var(--r);padding:10px 16px;color:var(--dim);font-family:inherit;font-size:.88rem;cursor:pointer;text-align:left;transition:border-color .15s,color .15s}
+    .add-toggle:hover,.add-toggle.open{border-color:var(--rose);color:var(--text)}
+    .add-form{margin-top:10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+    .add-form.hidden{display:none}
+
+    /* GENDER TOGGLE */
+    .gtoggle{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:2px}
+    .gtab{flex:1;background:none;border:none;border-radius:8px;padding:8px;font-family:inherit;font-size:.85rem;font-weight:500;cursor:pointer;transition:background .15s,color .15s;color:var(--dim)}
+    .gtab.his.active{background:rgba(107,142,196,.18);color:var(--blue)}
+    .gtab.hers.active{background:rgba(184,115,123,.18);color:var(--rose)}
+
+    /* UPLOAD AREA */
+    .upload-area{position:relative;height:80px;background:var(--bg3);border:1.5px dashed var(--border);border-radius:var(--r);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:border-color .15s}
+    .upload-area:hover{border-color:var(--rose)}
+    .upload-area.filled{border-style:solid;border-color:var(--border)}
+    .upload-area input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1;width:100%;height:100%}
+    .upload-area span{font-size:.85rem;color:var(--dim);pointer-events:none}
+    .upload-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+    /* FORM ROW */
+    .frow{display:flex;gap:10px;align-items:stretch}
+    .frow input{flex:1;padding:11px 14px;font-size:.9rem}
+    .btn-s{background:var(--rose);color:#fff;border:none;border-radius:var(--r);padding:11px 18px;font-family:inherit;font-size:.88rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
+    .btn-s:hover{background:var(--roseh)}.btn-s:disabled{opacity:.4;cursor:not-allowed}
+
+    /* LIBRARY */
+    .ring-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+    .rthumb{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1}
+    .rthumb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px}
+    .rthumb.his{box-shadow:0 0 0 2px rgba(107,142,196,.6),0 0 14px rgba(107,142,196,.12)}
+    .rthumb.hers{box-shadow:0 0 0 2px rgba(184,115,123,.6),0 0 14px rgba(184,115,123,.12)}
+    .rdel{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(0,0,0,.6);border:none;border-radius:50%;color:#fff;font-size:.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;z-index:2}
+    .rthumb:hover .rdel{opacity:1}
+    @media(hover:none){.rdel{opacity:.75}}
+    .rname{font-size:.7rem;color:var(--dim);text-align:center;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .lib-section{display:flex;flex-direction:column;gap:10px}
+    .empty-g{color:var(--dim);font-size:.83rem;padding:16px 0}
+
+    /* PICKERS */
+    .picker-group{display:flex;flex-direction:column;gap:8px}
+    .pl{font-size:.78rem;color:var(--dim);font-weight:500}
+    .picker-row-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .picker-row-scroll::-webkit-scrollbar{display:none}
+    .pthumb{flex-shrink:0;width:64px;height:64px;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .1s;position:relative}
+    .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .pthumb.his{box-shadow:0 0 0 2px rgba(107,142,196,.35)}
+    .pthumb.hers{box-shadow:0 0 0 2px rgba(184,115,123,.35)}
+    .pthumb.sel.his{box-shadow:0 0 0 2.5px var(--blue),0 0 12px rgba(107,142,196,.4);transform:scale(1.06)}
+    .pthumb.sel.hers{box-shadow:0 0 0 2.5px var(--rose),0 0 12px rgba(184,115,123,.4);transform:scale(1.06)}
+    .pick-empty{color:var(--dim);font-size:.82rem;padding:16px 0}
+
+    /* PAIRS */
+    .pairs-list{display:flex;flex-direction:column;gap:10px}
+    .pcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+    .pbody{display:grid;grid-template-columns:20px 1fr 24px 1fr;align-items:center;gap:10px;padding:14px 16px}
+    .prank{font-size:.72rem;color:var(--dim);font-weight:500;text-align:center}
+    .pimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+    .pimg.his{box-shadow:0 0 0 2px rgba(107,142,196,.5),0 0 10px rgba(107,142,196,.12)}
+    .pimg.hers{box-shadow:0 0 0 2px rgba(184,115,123,.5),0 0 10px rgba(184,115,123,.12)}
+    .pheart{color:var(--rose);font-size:.95rem;text-align:center}
+    .pfoot{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-top:1px solid var(--border)}
+    .plabel{font-size:.86rem;color:var(--text)}
+    .pacts{display:flex;gap:2px}
+    .ibtn{background:none;border:none;color:var(--dim);cursor:pointer;border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-family:inherit;transition:color .15s,background .15s}
+    .ibtn:hover{color:var(--text);background:var(--bg3)}
+    .ibtn:disabled{opacity:.2;cursor:not-allowed}
+    .ibtn:disabled:hover{background:none;color:var(--dim)}
+    .pairs-empty,.loading{color:var(--dim);font-size:.88rem;text-align:center;padding:40px 0}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px 20px;font-size:.84rem;color:var(--text);transition:transform .25s ease;z-index:100;pointer-events:none}
+    #toast.show{transform:translateX(-50%) translateY(0)}
+
+    @media(max-width:380px){
+      header{padding:14px 16px}
+      main{padding:20px 14px 48px}
+      .pbody{gap:8px;padding:12px 14px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="auth-inner">
+    <span class="wm">us</span>
+    <input type="password" id="pw" placeholder="password" autocomplete="current-password">
+    <button class="btn-p" id="enter-btn">enter</button>
+    <div class="e" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <span class="wm-sm">us</span>
+    <div class="tabs">
+      <button class="tab active" id="tab-rings-btn" onclick="switchTab('rings')">rings</button>
+      <button class="tab" id="tab-pairs-btn" onclick="switchTab('pairs')">pairs</button>
+    </div>
+    <button class="lock-btn" onclick="lock()">lock</button>
+  </header>
+
+  <main>
+
+    <!-- RINGS PANE -->
+    <div class="pane active" id="pane-rings">
+      <section>
+        <button class="add-toggle" id="toggle-ring-form">+ add ring</button>
+        <div class="add-form hidden" id="ring-form">
+          <div class="upload-area" id="ring-upload-area">
+            <input type="file" id="ring-file" accept="image/*">
+            <span id="ring-ph">tap to choose photo</span>
+            <img id="ring-preview" style="display:none">
+          </div>
+          <div class="gtoggle">
+            <button class="gtab his active" id="gtab-his" onclick="setGender('his')">his</button>
+            <button class="gtab hers" id="gtab-hers" onclick="setGender('hers')">hers</button>
+          </div>
+          <div class="frow">
+            <input type="text" id="ring-label" placeholder="label (optional)" maxlength="50">
+            <button class="btn-s" id="ring-save-btn" onclick="saveRing()">add</button>
+          </div>
+          <div class="e" id="ring-err"></div>
+        </div>
+      </section>
+
+      <section class="lib-section">
+        <p class="sl">his</p>
+        <div class="ring-grid" id="grid-his"><p class="empty-g loading">loading…</p></div>
+      </section>
+      <section class="lib-section">
+        <p class="sl">hers</p>
+        <div class="ring-grid" id="grid-hers"></div>
+      </section>
+    </div>
+
+    <!-- PAIRS PANE -->
+    <div class="pane" id="pane-pairs">
+      <section>
+        <button class="add-toggle" id="toggle-pair-form">+ new pair</button>
+        <div class="add-form hidden" id="pair-form">
+          <div class="picker-group">
+            <span class="pl">his ring</span>
+            <div class="picker-row-scroll" id="pick-his"></div>
+          </div>
+          <div class="picker-group">
+            <span class="pl">her ring</span>
+            <div class="picker-row-scroll" id="pick-hers"></div>
+          </div>
+          <div class="frow">
+            <input type="text" id="pair-label" placeholder="label (optional)" maxlength="60">
+            <button class="btn-s" id="pair-save-btn" onclick="savePair()">save</button>
+          </div>
+          <div class="e" id="pair-err"></div>
+        </div>
+      </section>
+
+      <section>
+        <p class="sl">ranked</p>
+        <div class="pairs-list" id="pairs-list"><p class="loading">loading…</p></div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SB_URL = 'https://gggavspwbobgwxwnbmfm.supabase.co';
+const SB_KEY = 'sb_publishable_De2bMDDcfdpav-wveJBlqw_89bZJLjr';
+const PW     = 'pibble';
+const AKEY   = 'us-auth';
+
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+let rings      = { his: [], hers: [] };
+let pairings   = [];
+let addGender  = 'his';
+let selHis     = null;
+let selHers    = null;
+let ringFile   = null;
+let pTimer     = null;
+
+// ── BOOT ──
+if (localStorage.getItem(AKEY) === '1') showApp();
+document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+document.getElementById('enter-btn').addEventListener('click', tryUnlock);
+document.getElementById('toggle-ring-form').addEventListener('click', () => toggleForm('ring'));
+document.getElementById('toggle-pair-form').addEventListener('click', () => toggleForm('pair'));
+document.getElementById('ring-file').addEventListener('change', onFileChange);
+
+// ── AUTH ──
+function tryUnlock() {
+  if (document.getElementById('pw').value === PW) {
+    localStorage.setItem(AKEY, '1');
+    showApp();
+  } else {
+    const el = document.getElementById('auth-err');
+    el.textContent = 'wrong password';
+    document.getElementById('pw').value = '';
+    setTimeout(() => { el.textContent = ''; }, 2000);
+  }
+}
+
+function lock() {
+  localStorage.removeItem(AKEY);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth').style.display = 'flex';
+  document.getElementById('pw').value = '';
+}
+
+async function showApp() {
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('app').style.display  = 'flex';
+  await Promise.all([loadRings(), loadPairings()]);
+  setupRealtime();
+}
+
+// ── DATA ──
+async function loadRings() {
+  const { data, error } = await sb.from('us_rings').select('*').order('created_at');
+  if (error) { showToast('error loading rings'); return; }
+  rings.his  = (data || []).filter(r => r.gender === 'his');
+  rings.hers = (data || []).filter(r => r.gender === 'hers');
+  renderLibrary();
+  renderPickers();
+}
+
+async function loadPairings() {
+  const { data, error } = await sb.from('us_pairings')
+    .select('id,label,rank,his_ring:his_ring_id(id,image_url,label),her_ring:her_ring_id(id,image_url,label)')
+    .order('rank');
+  if (error) { showToast('error loading pairs'); return; }
+  pairings = data || [];
+  renderPairings();
+}
+
+// ── FILE ──
+function onFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  ringFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('ring-ph').style.display = 'none';
+    const img = document.getElementById('ring-preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('ring-upload-area').classList.add('filled');
+  };
+  reader.readAsDataURL(file);
+}
+
+function setGender(g) {
+  addGender = g;
+  document.getElementById('gtab-his').classList.toggle('active', g === 'his');
+  document.getElementById('gtab-hers').classList.toggle('active', g === 'hers');
+}
+
+// ── SAVE RING ──
+async function saveRing() {
+  if (!ringFile) { showErr('ring-err', 'choose a photo first'); return; }
+  const label = document.getElementById('ring-label').value.trim()
+    || `ring ${rings.his.length + rings.hers.length + 1}`;
+  const btn = document.getElementById('ring-save-btn');
+  btn.disabled = true; btn.textContent = 'saving…';
+  try {
+    const blob = await compress(ringFile);
+    const path = `${Date.now()}.jpg`;
+    const { error: upErr } = await sb.storage.from('us-rings').upload(path, blob, { contentType: 'image/jpeg' });
+    if (upErr) throw upErr;
+    const { data: { publicUrl } } = sb.storage.from('us-rings').getPublicUrl(path);
+    const { error: dbErr } = await sb.from('us_rings').insert({ label, gender: addGender, image_url: publicUrl });
+    if (dbErr) throw dbErr;
+    resetRingForm();
+    showToast('ring added');
+  } catch (err) {
+    showErr('ring-err', 'upload failed — check storage policy');
+    console.error(err);
+  } finally {
+    btn.disabled = false; btn.textContent = 'add';
+  }
+}
+
+function resetRingForm() {
+  ringFile = null;
+  document.getElementById('ring-label').value = '';
+  document.getElementById('ring-err').textContent = '';
+  document.getElementById('ring-ph').style.display = '';
+  const img = document.getElementById('ring-preview');
+  img.src = ''; img.style.display = 'none';
+  document.getElementById('ring-upload-area').classList.remove('filled');
+  toggleForm('ring', false);
+}
+
+// ── DELETE RING ──
+async function deleteRing(id) {
+  const used = pairings.some(p => p.his_ring?.id === id || p.her_ring?.id === id);
+  const msg  = used
+    ? 'This ring is in a pairing — deleting it will remove that pair too. Continue?'
+    : 'Remove this ring from the library?';
+  if (!confirm(msg)) return;
+  const ring = [...rings.his, ...rings.hers].find(r => r.id === id);
+  await sb.from('us_rings').delete().eq('id', id);
+  if (ring?.image_url) {
+    const filename = ring.image_url.split('/').pop().split('?')[0];
+    await sb.storage.from('us-rings').remove([filename]);
+  }
+}
+
+// ── SAVE PAIR ──
+async function savePair() {
+  if (!selHis || !selHers) {
+    showErr('pair-err', !selHis && !selHers ? 'pick both rings' : !selHis ? 'pick his ring' : 'pick her ring');
+    return;
+  }
+  const label = document.getElementById('pair-label').value.trim() || 'pairing';
+  const rank  = pairings.length ? Math.max(...pairings.map(p => p.rank)) + 1 : 0;
+  const btn   = document.getElementById('pair-save-btn');
+  btn.disabled = true; btn.textContent = 'saving…';
+  try {
+    const { error } = await sb.from('us_pairings').insert({
+      label, rank, his_ring_id: selHis, her_ring_id: selHers,
+    });
+    if (error) throw error;
+    selHis = null; selHers = null;
+    document.getElementById('pair-label').value = '';
+    document.getElementById('pair-err').textContent = '';
+    toggleForm('pair', false);
+    showToast('pair saved');
+  } catch (err) {
+    showErr('pair-err', 'save failed');
+    console.error(err);
+  } finally {
+    btn.disabled = false; btn.textContent = 'save';
+  }
+}
+
+// ── MOVE / DELETE PAIR ──
+async function movePair(id, dir) {
+  const idx = pairings.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  const ti = dir === 'up' ? idx - 1 : idx + 1;
+  if (ti < 0 || ti >= pairings.length) return;
+  const a = pairings[idx], b = pairings[ti];
+  pairings[idx] = { ...a, rank: b.rank };
+  pairings[ti]  = { ...b, rank: a.rank };
+  pairings.sort((x, y) => x.rank - y.rank);
+  renderPairings();
+  await Promise.all([
+    sb.from('us_pairings').update({ rank: b.rank }).eq('id', a.id),
+    sb.from('us_pairings').update({ rank: a.rank }).eq('id', b.id),
+  ]);
+}
+
+async function deletePair(id) {
+  if (!confirm('Remove this pairing?')) return;
+  await sb.from('us_pairings').delete().eq('id', id);
+}
+
+// ── RENDER LIBRARY ──
+function renderLibrary() {
+  renderGrid('grid-his',  rings.his,  'his');
+  renderGrid('grid-hers', rings.hers, 'hers');
+}
+
+function renderGrid(elId, list, gender) {
+  const el = document.getElementById(elId);
+  if (!list.length) { el.innerHTML = '<p class="empty-g">none yet</p>'; return; }
+  el.innerHTML = list.map(r => `
+    <div>
+      <div class="rthumb ${gender}">
+        <img src="${r.image_url}" alt="${esc(r.label)}">
+        <button class="rdel" onclick="deleteRing('${r.id}')">×</button>
+      </div>
+      <p class="rname">${esc(r.label)}</p>
+    </div>`).join('');
+}
+
+// ── RENDER PICKERS ──
+function renderPickers() {
+  renderPicker('pick-his',  rings.his,  'his',  selHis);
+  renderPicker('pick-hers', rings.hers, 'hers', selHers);
+}
+
+function renderPicker(elId, list, gender, selected) {
+  const el = document.getElementById(elId);
+  if (!list.length) { el.innerHTML = `<p class="pick-empty">add ${gender} rings first</p>`; return; }
+  el.innerHTML = list.map(r => `
+    <div class="pthumb ${gender} ${selected === r.id ? 'sel' : ''}"
+         onclick="selectRing('${gender}','${r.id}')">
+      <img src="${r.image_url}" alt="${esc(r.label)}">
+    </div>`).join('');
+}
+
+function selectRing(gender, id) {
+  if (gender === 'his')  selHis  = selHis  === id ? null : id;
+  else                   selHers = selHers === id ? null : id;
+  renderPickers();
+}
+
+// ── RENDER PAIRS ──
+function renderPairings() {
+  const el = document.getElementById('pairs-list');
+  if (!pairings.length) { el.innerHTML = '<p class="pairs-empty">no pairs yet</p>'; return; }
+  el.innerHTML = pairings.map((p, i) => `
+    <div class="pcard">
+      <div class="pbody">
+        <span class="prank">${i + 1}</span>
+        <img class="pimg his"  src="${p.his_ring?.image_url || ''}" alt="">
+        <span class="pheart">♡</span>
+        <img class="pimg hers" src="${p.her_ring?.image_url || ''}" alt="">
+      </div>
+      <div class="pfoot">
+        <span class="plabel">${esc(p.label)}</span>
+        <div class="pacts">
+          <button class="ibtn" onclick="movePair('${p.id}','up')"   title="up"     ${i === 0                   ? 'disabled' : ''}>↑</button>
+          <button class="ibtn" onclick="movePair('${p.id}','down')" title="down"   ${i === pairings.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="ibtn" onclick="deletePair('${p.id}')"      title="remove">×</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── REALTIME ──
+function setupRealtime() {
+  sb.channel('us-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'us_rings' },    loadRings)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'us_pairings' }, () => {
+      clearTimeout(pTimer);
+      pTimer = setTimeout(loadPairings, 200);
+    })
+    .subscribe();
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  ['rings','pairs'].forEach(t => {
+    document.getElementById(`pane-${t}`).classList.toggle('active', t === tab);
+    document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
+  });
+  if (tab === 'pairs') renderPickers();
+}
+
+// ── FORMS ──
+function toggleForm(type, force) {
+  const btn  = document.getElementById(`toggle-${type}-form`);
+  const form = document.getElementById(`${type}-form`);
+  const open = force !== undefined ? force : form.classList.contains('hidden');
+  form.classList.toggle('hidden', !open);
+  btn.classList.toggle('open', open);
+  btn.textContent = (open ? '− ' : '+ ') + (type === 'ring' ? 'add ring' : 'new pair');
+}
+
+// ── HELPERS ──
+function compress(file, max = 900) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else       { w = Math.round(w * max / h); h = max; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        c.toBlob(resolve, 'image/jpeg', 0.85);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; setTimeout(() => { el.textContent = ''; }, 2500); }
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
