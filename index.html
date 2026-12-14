@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FORGE: Habits</title>
-<meta name="description" content="Forge keeps the day, the week, and the year. Rest Days when you miss one. Coming soon to iOS.">
+<meta name="description" content="Miss a day. Keep the streak. Forge is a habit tracker for iOS. Coming soon.">
 <meta property="og:title" content="FORGE: Habits">
-<meta property="og:description" content="The day, the week, and the year. Coming soon to iOS.">
+<meta property="og:description" content="Miss a day. Keep the streak. Coming soon to iOS.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FORGE: Habits">
-<meta name="twitter:description" content="The day, the week, and the year. Coming soon to iOS.">
+<meta name="twitter:description" content="Miss a day. Keep the streak. Coming soon to iOS.">
 <link rel="canonical" href="https://forgehabits.app">
 <link rel="icon" type="image/png" href="assets/logo-mark_dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,7 +99,8 @@
   .icon-sun { display: none; }
   [data-theme="light"] .icon-sun { display: block; }
   [data-theme="light"] .icon-moon { display: none; }
-  main { max-width: 760px; margin: 0 auto; padding: 72px 28px 40px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 72px 28px 40px; }
+  .copy { max-width: 640px; }
   .label {
     font-family: 'DM Mono', monospace;
     font-size: 11px;
@@ -117,9 +118,33 @@
     margin-bottom: 18px;
   }
   .lede { font-size: 18px; color: var(--muted); max-width: 36em; margin-bottom: 28px; }
-  .text-link { color: var(--text); font-weight: 700; text-decoration: none; display: inline-block; margin-bottom: 48px; }
+  .text-link { color: var(--text); font-weight: 700; text-decoration: none; display: inline-block; margin-bottom: 56px; }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-bottom: 28px;
+  }
+  .shots figure { margin: 0; }
+  .phone {
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    overflow: hidden;
+    line-height: 0;
+  }
+  .phone img { width: 100%; height: auto; display: block; }
+  .shots figcaption {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-top: 14px;
+  }
   .text-link:hover { color: var(--red); }
-  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  section { max-width: 720px; padding: 64px 0; border-top: 1px solid var(--line); }
   h2 {
     font-size: 28px;
     font-weight: 700;
@@ -150,7 +175,7 @@
   .wait .lede { margin-bottom: 8px; }
   .tally-wrap { margin-top: 20px; }
   footer {
-    max-width: 760px;
+    max-width: 1080px;
     margin: 0 auto;
     padding: 28px 28px 48px;
     display: flex;
@@ -172,6 +197,7 @@
     nav { padding: 0 20px; gap: 16px; }
     .nav-links { display: none; }
     h1 { font-size: 36px; }
+    .shots { grid-template-columns: 1fr; max-width: 360px; }
     .split { grid-template-columns: 1fr; gap: 36px; }
     .social { margin-left: 0; }
   }
@@ -185,7 +211,7 @@
     FORGE
   </a>
   <ul class="nav-links">
-    <li><a href="#record">The record</a></li>
+    <li><a href="#app">The app</a></li>
     <li><a href="#pro">Pro</a></li>
   </ul>
   <a class="nav-wait" href="#waitlist">Join waitlist</a>
@@ -196,33 +222,27 @@
 </nav>
 
 <main>
-  <p class="label">Coming soon to iOS</p>
-  <h1>A record of the days you keep.</h1>
-  <p class="lede">The day, the week, and the year. Rest Days when you miss one.</p>
-  <a class="text-link" href="#waitlist">Join the waitlist</a>
+  <div class="copy">
+    <p class="label">Coming soon to iOS</p>
+    <h1>Miss a day. Keep the streak.</h1>
+    <p class="lede">Forge is a habit tracker. Mark what you did. A Rest Day covers the one you miss.</p>
+    <a class="text-link" href="#waitlist">Join the waitlist</a>
+  </div>
 
-  <section id="record">
-    <p class="label">The record</p>
-    <h2>What the app keeps.</h2>
-    <div class="rows">
-      <div class="row">
-        <h3>The day</h3>
-        <p>Yesterday, drawn as it was. A streak that counts when you clear the minimum you set.</p>
-      </div>
-      <div class="row">
-        <h3>The week</h3>
-        <p>One picture of the week. Pro adds a line when two habits in that week move together.</p>
-      </div>
-      <div class="row">
-        <h3>The year</h3>
-        <p>The long view of a habit. Part of Pro.</p>
-      </div>
-      <div class="row">
-        <h3>Rest Days</h3>
-        <p>Earn one every 5 days. Hold 2. Used automatically when you miss a day. Pro holds 5.</p>
-      </div>
-    </div>
-  </section>
+  <div class="shots" id="app">
+    <figure>
+      <div class="phone"><img src="assets/shot-home.png" alt="Home. Today at 50 percent, a 16 day streak, and yesterday marked as a perfect day."></div>
+      <figcaption>Today</figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><img src="assets/shot-habits.png" alt="Six habits across Body, Mind, and House. Three of them done today."></div>
+      <figcaption>Habits</figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><img src="assets/shot-year.png" alt="A year of days, each one a ring."></div>
+      <figcaption>The year</figcaption>
+    </figure>
+  </div>
 
   <section id="habits">
     <p class="label">Habits</p>
