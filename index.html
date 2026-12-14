@@ -133,7 +133,11 @@
     overflow: hidden;
     line-height: 0;
   }
+  [data-theme="light"] .phone { background: #f5f5f5; }
   .phone img { width: 100%; height: auto; display: block; }
+  .phone img.for-light { display: none; }
+  [data-theme="light"] .phone img.for-dark { display: none; }
+  [data-theme="light"] .phone img.for-light { display: block; }
   .shots figcaption {
     font-family: 'DM Mono', monospace;
     font-size: 11px;
@@ -231,15 +235,52 @@
 
   <div class="shots" id="app">
     <figure>
-      <div class="phone"><img src="assets/shot-home.png" alt="Home. Today at 50 percent, a 16 day streak, and yesterday marked as a perfect day."></div>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-home.png" alt="Home. Today at 57 percent, an 18 day streak, and yesterday a perfect day.">
+        <img class="for-light" src="assets/shot-home-light.png" alt="Home. Today at 57 percent, an 18 day streak, and yesterday a perfect day.">
+      </div>
       <figcaption>Today</figcaption>
     </figure>
     <figure>
-      <div class="phone"><img src="assets/shot-habits.png" alt="Six habits across Body, Mind, and House. Three of them done today."></div>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-habits.png" alt="Fourteen habits across five categories. Eight done today.">
+        <img class="for-light" src="assets/shot-habits-light.png" alt="Fourteen habits across five categories. Eight done today.">
+      </div>
       <figcaption>Habits</figcaption>
     </figure>
     <figure>
-      <div class="phone"><img src="assets/shot-year.png" alt="A year of days, each one a ring."></div>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-timeline.png" alt="The morning block, six of six done.">
+        <img class="for-light" src="assets/shot-timeline-light.png" alt="The morning block, six of six done.">
+      </div>
+      <figcaption>Timeline</figcaption>
+    </figure>
+    <figure>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-week.png" alt="A week in November. Six active days, one perfect day, 61 percent average.">
+        <img class="for-light" src="assets/shot-week-light.png" alt="A week in November. Six active days, one perfect day, 61 percent average.">
+      </div>
+      <figcaption>The week</figcaption>
+    </figure>
+    <figure>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-review.png" alt="That week opened. Each category, and the line across the seven days.">
+        <img class="for-light" src="assets/shot-review-light.png" alt="That week opened. Each category, and the line across the seven days.">
+      </div>
+      <figcaption>Week review</figcaption>
+    </figure>
+    <figure>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-calendar.png" alt="The week of 7 December, habit by habit.">
+        <img class="for-light" src="assets/shot-calendar-light.png" alt="The week of 7 December, habit by habit.">
+      </div>
+      <figcaption>The calendar</figcaption>
+    </figure>
+    <figure>
+      <div class="phone">
+        <img class="for-dark" src="assets/shot-year.png" alt="A year of days, each one a ring.">
+        <img class="for-light" src="assets/shot-year-light.png" alt="A year of days, each one a ring.">
+      </div>
       <figcaption>The year</figcaption>
     </figure>
   </div>
